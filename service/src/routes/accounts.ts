@@ -13,22 +13,21 @@ export const accountRoutes =
   async (app) => {
     const { db, config } = deps;
 
-    // Operator-only: creates an account and returns its API key (the only time that key is ever shown).
+   
     app.post("/accounts", { onRequest: requireAdmin(config.ADMIN_TOKEN) }, async (req, reply) => {
       const body = createAccountBody.parse(req.body);
       const created = await createAccount(db, body);
       return reply.status(201).header("cache-control", "no-store").send(created);
     });
 
-    // Operator-only recovery: an account that lost every key cannot call the key routes below, so the operator issues one.
+    
     app.post("/accounts/:id/api-keys", { onRequest: requireAdmin(config.ADMIN_TOKEN) }, async (req, reply) => {
       const { id } = uuidParams.parse(req.params);
       const apiKey = await issueApiKeyForAccount(db, id);
       return reply.status(201).header("cache-control", "no-store").send({ apiKey });
     });
 
-    // Everything below acts on the calling account, identified by its API key.
-    // Authentication runs in onRequest, i.e. before the body is parsed: no key, no processing.
+   
     const auth = { onRequest: requireApiKey(db) };
 
     app.get("/account", auth, async (req) => ({ account: await getAccount(db, req.accountId) }));

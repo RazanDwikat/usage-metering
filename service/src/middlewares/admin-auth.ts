@@ -8,7 +8,6 @@ export function requireAdmin(adminToken: string) {
   const expected = digest(adminToken);
   return async (req: FastifyRequest): Promise<void> => {
     const given = req.headers["x-admin-token"];
-    // Comparing fixed-length digests in constant time avoids leaking the token through timing.
     if (typeof given !== "string" || !timingSafeEqual(digest(given), expected)) {
       throw new UnauthorizedError("invalid_admin_token", "Missing or invalid X-Admin-Token");
     }

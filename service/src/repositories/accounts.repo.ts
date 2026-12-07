@@ -31,7 +31,6 @@ export async function updateAccountPlan(ex: Executor, accountId: string, planId:
   return row ?? null;
 }
 
-/** Row lock on the account: serialises operations that must not interleave for one account. */
 export async function lockAccount(ex: Executor, accountId: string): Promise<void> {
   await ex.select({ id: accounts.id }).from(accounts).where(eq(accounts.id, accountId)).for("update");
 }

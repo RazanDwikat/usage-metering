@@ -31,14 +31,12 @@ async function selectCounterForUpdate(tx: Executor, key: CounterKey): Promise<Us
   return counter ?? null;
 }
 
-/** Locks the counter row (creating it on the first usage of the month) and returns it. */
+
 export async function getOrCreateCounterForUpdate(tx: Executor, key: CounterKey): Promise<UsageCounterRow> {
   // Fast path, one query: the counter exists for every request except the first one of the month.
   const existing = await selectCounterForUpdate(tx, key);
   if (existing) return existing;
 
-  // First usage this month. Concurrent first requests race here: the unique index lets exactly one insert win and the
-  // others do nothing (they wait for the winner to commit); then every one of them locks the same row.
   await tx
     .insert(usageCounters)
     .values({

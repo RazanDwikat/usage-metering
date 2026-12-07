@@ -18,12 +18,11 @@ export function registerErrorHandling(app: FastifyInstance): void {
       const details = err.issues.map((i) => ({ path: i.path.join("."), message: i.message }));
       return reply.status(400).send(body("validation_error", "Invalid request", details));
     }
-    // Errors raised by Fastify itself for bad requests (e.g. malformed JSON) carry a 4xx statusCode.
     const status = (err as { statusCode?: unknown }).statusCode;
     if (typeof status === "number" && status >= 400 && status < 500) {
       return reply.status(status).send(body("bad_request", (err as Error).message));
     }
-    // A bug or an infrastructure failure: log everything, tell the client nothing.
+    
     req.log.error({ err }, "unhandled error");
     return reply.status(500).send(body("internal_error", "Internal server error"));
   });

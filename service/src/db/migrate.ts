@@ -4,14 +4,9 @@ import { fileURLToPath } from "node:url";
 import type { Pool } from "../config/database.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-// src/db -> ../../drizzle (works for tsx and for dist/db)
 const MIGRATIONS_DIR = path.resolve(here, "../../drizzle");
 
-/**
- * Tiny forward-only migration runner: applies drizzle/*.sql in filename
- * order, each in its own transaction, tracked in schema_migrations.
- * An advisory lock makes concurrent startups safe.
- */
+
 export async function runMigrations(pool: Pool, dir = MIGRATIONS_DIR): Promise<string[]> {
   const client = await pool.connect();
   const applied: string[] = [];

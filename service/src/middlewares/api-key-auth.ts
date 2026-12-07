@@ -6,12 +6,10 @@ import { findAccountIdByKeyHash } from "../repositories/api-keys.repo.js";
 
 declare module "fastify" {
   interface FastifyRequest {
-    /** Set by requireApiKey: the account the key belongs to. NEVER read an account id from the body/URL. */
     accountId: string;
   }
 }
 
-/** Identifies the calling account from the X-API-Key header. Every account-scoped route uses this. */
 export function requireApiKey(db: Db) {
   return async (req: FastifyRequest): Promise<void> => {
     const key = req.headers["x-api-key"];

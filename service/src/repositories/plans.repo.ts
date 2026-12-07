@@ -102,13 +102,12 @@ export async function isPlanAssignedToActiveEntities(ex: Executor, planId: strin
   return accountRows.length > 0 || userRows.length > 0;
 }
 
-/** Shared lock: blocks plan edits/archiving until we commit, but lets any number of readers (consume, assignments) proceed together. */
+
 export async function findPlanByIdForShare(ex: Executor, id: string): Promise<PlanRow | null> {
   const [row] = await ex.select().from(plans).where(eq(plans.id, id)).limit(1).for("share");
   return row ?? null;
 }
 
-/** Share-locks several plans in ONE statement, in id order (so every caller locks them in the same order). */
 export async function findPlansByIdsForShare(ex: Executor, ids: string[]): Promise<PlanRow[]> {
   return ex.select().from(plans).where(inArray(plans.id, ids)).orderBy(plans.id).for("share");
 }
